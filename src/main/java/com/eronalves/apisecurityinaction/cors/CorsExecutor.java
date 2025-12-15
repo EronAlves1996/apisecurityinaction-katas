@@ -24,8 +24,7 @@ public class CorsExecutor {
             return response;
         }
 
-        response.put(ACCESS_CONTROL_ALLOW_ORIGIN, request.getOrigin());
-        response.put(ACCESS_CONTROL_ALLOW_METHODS, GET_POST_PUT_DELETE_OPTIONS);
+        addCorsAllowedOrigin(response, origin);
 
         if ("OPTIONS".equals(request.getMethod())) {
             response.put(ACCESS_CONTROL_ALLOW_HEADERS, "Content-Type, Authorization");
