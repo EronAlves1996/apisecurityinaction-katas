@@ -20,9 +20,12 @@ public class CorsExecutor {
     public Map<String, String> handleRequest(Request request, Map<String, String> response,
             List<String> allowedOrigins) {
         String origin = request.getOrigin();
-        if (allowedOrigins.contains(origin)) {
-            response.put(ACCESS_CONTROL_ALLOW_ORIGIN, request.getOrigin());
+        if (!allowedOrigins.contains(origin)) {
+            return response;
         }
+
+        response.put(ACCESS_CONTROL_ALLOW_ORIGIN, request.getOrigin());
+        response.put(ACCESS_CONTROL_ALLOW_METHODS, GET_POST_PUT_DELETE_OPTIONS);
 
         if ("OPTIONS".equals(request.getMethod())) {
             response.put(ACCESS_CONTROL_ALLOW_HEADERS, "Content-Type, Authorization");
