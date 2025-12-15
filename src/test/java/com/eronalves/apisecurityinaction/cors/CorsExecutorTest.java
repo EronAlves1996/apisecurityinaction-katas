@@ -4,22 +4,53 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
 public class CorsExecutorTest {
+    CorsExecutor ce = new CorsExecutor();
 
     @Test
     void addCorsHeaderTest() {
-        final var ce = new CorsExecutor();
         HashMap<String, String> response = new HashMap<String, String>();
         final var allowedOrigin = "http://banana.com";
-        ce.addCorsAllowedOrigin(response, allowedOrigin);
+        HashMap<String, String> modifiedResponse = ce.addCorsAllowedOrigin(response, allowedOrigin);
 
-        assertTrue(response.containsKey(CorsExecutor.ACCESS_CONTROL_ALLOW_ORIGIN));
-        assertTrue(response.containsKey(CorsExecutor.ACCESS_CONTROL_ALLOW_METHODS));
-        assertEquals(allowedOrigin, response.get(CorsExecutor.ACCESS_CONTROL_ALLOW_ORIGIN));
-        assertEquals(CorsExecutor.GET_POST_PUT_DELETE_OPTIONS, response.get(CorsExecutor.ACCESS_CONTROL_ALLOW_METHODS));
+        assertTrue(modifiedResponse.containsKey(CorsExecutor.ACCESS_CONTROL_ALLOW_ORIGIN));
+        assertTrue(modifiedResponse.containsKey(CorsExecutor.ACCESS_CONTROL_ALLOW_METHODS));
+        assertEquals(allowedOrigin, modifiedResponse.get(CorsExecutor.ACCESS_CONTROL_ALLOW_ORIGIN));
+        assertEquals(CorsExecutor.GET_POST_PUT_DELETE_OPTIONS,
+                modifiedResponse.get(CorsExecutor.ACCESS_CONTROL_ALLOW_METHODS));
+    }
+
+    @Test
+    void simpleRequestTest() {
+        HashMap<String, String> response = new HashMap<String, String>();
+        String origin = "http://localhost:3000";
+        response = ce.handleRequest(new Request("GET", origin), response, List.of("http://localhost:3000"));
+
+        assertEquals(origin, response.get(CorsExecutor.ACCESS_CONTROL_ALLOW_ORIGIN));
+        assertTrue(response.size() == 1);
+    }
+
+    @Test
+    void preflightRequestTest() {
+        HashMap<String, String> response = new HashMap<String, String>();
+        String origin = "https://app.com";
+        response = ce.handleRequest(new Request("OPTIONS", origin), response, List.of("https://app.com"));
+
+        assertEquals(origin, response.get(CorsExecutor.ACCESS_CONTROL_ALLOW_ORIGIN));
+        assertEquals("Content-Type, Authorization", response.get(CorsExecutor.ACCESS_CONTROL_ALLOW_HEADERS));
+    }
+
+    @Test
+    void invalidOriginTest() {
+        HashMap<String, String> response = new HashMap<String, String>();
+        String origin = "https://hacker.com";
+        response = ce.handleRequest(new Request("GET", origin), response, List.of("https://app.com"));
+
+        assertEquals(0, response.size());
     }
 
 }
