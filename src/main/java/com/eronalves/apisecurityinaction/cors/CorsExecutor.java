@@ -2,6 +2,7 @@ package com.eronalves.apisecurityinaction.cors;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class CorsExecutor {
 
@@ -10,13 +11,13 @@ public class CorsExecutor {
     public static final String GET_POST_PUT_DELETE_OPTIONS = "GET, POST, PUT, DELETE, OPTIONS";
     public static final String ACCESS_CONTROL_ALLOW_HEADERS = "Access-Control-Allow-Headers";
 
-    public HashMap<String, String> addCorsAllowedOrigin(HashMap<String, String> response, String allowedOrigin) {
+    public Map<String, String> addCorsAllowedOrigin(Map<String, String> response, String allowedOrigin) {
         response.put(ACCESS_CONTROL_ALLOW_ORIGIN, allowedOrigin);
         response.put(ACCESS_CONTROL_ALLOW_METHODS, GET_POST_PUT_DELETE_OPTIONS);
         return response;
     }
 
-    public HashMap<String, String> handleRequest(Request request, HashMap<String, String> response,
+    public Map<String, String> handleRequest(Request request, Map<String, String> response,
             List<String> allowedOrigins) {
         String origin = request.getOrigin();
         if (allowedOrigins.contains(origin)) {

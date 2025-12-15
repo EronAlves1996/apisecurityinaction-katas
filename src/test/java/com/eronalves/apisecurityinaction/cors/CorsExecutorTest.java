@@ -5,6 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 
 import org.junit.jupiter.api.Test;
 
@@ -13,9 +17,9 @@ public class CorsExecutorTest {
 
     @Test
     void addCorsHeaderTest() {
-        HashMap<String, String> response = new HashMap<String, String>();
+        Map<String, String> response = new HashMap<String, String>();
         final var allowedOrigin = "http://banana.com";
-        HashMap<String, String> modifiedResponse = ce.addCorsAllowedOrigin(response, allowedOrigin);
+        Map<String, String> modifiedResponse = ce.addCorsAllowedOrigin(response, allowedOrigin);
 
         assertTrue(modifiedResponse.containsKey(CorsExecutor.ACCESS_CONTROL_ALLOW_ORIGIN));
         assertTrue(modifiedResponse.containsKey(CorsExecutor.ACCESS_CONTROL_ALLOW_METHODS));
@@ -26,7 +30,7 @@ public class CorsExecutorTest {
 
     @Test
     void simpleRequestTest() {
-        HashMap<String, String> response = new HashMap<String, String>();
+        Map<String, String> response = new HashMap<String, String>();
         String origin = "http://localhost:3000";
         response = ce.handleRequest(new Request("GET", origin), response, List.of("http://localhost:3000"));
 
@@ -36,7 +40,7 @@ public class CorsExecutorTest {
 
     @Test
     void preflightRequestTest() {
-        HashMap<String, String> response = new HashMap<String, String>();
+        Map<String, String> response = new HashMap<String, String>();
         String origin = "https://app.com";
         response = ce.handleRequest(new Request("OPTIONS", origin), response, List.of("https://app.com"));
 
@@ -46,11 +50,30 @@ public class CorsExecutorTest {
 
     @Test
     void invalidOriginTest() {
-        HashMap<String, String> response = new HashMap<String, String>();
+        Map<String, String> response = new HashMap<String, String>();
         String origin = "https://hacker.com";
         response = ce.handleRequest(new Request("GET", origin), response, List.of("https://app.com"));
 
         assertEquals(0, response.size());
+    }
+
+    @Test
+    void middlewareTest() {
+        BiConsumer<Request, Map<String, String>> dummyHandler = (r, b) -> {
+            b.put("Response", "Data");
+        };
+
+        final var cm = new CorsMiddleware(dummyHandler, List.of("https://trusted.com"));
+
+        String origin = "https://trusted.com";
+        final Map<String, String> r1 = cm.handle(new Request("OPTIONS", origin, "/api/users"));
+
+        assertEquals(origin, r1.get(CorsExecutor.ACCESS_CONTROL_ALLOW_ORIGIN));
+        assertEquals("Content-Type, Authorization", r1.get(CorsExecutor.ACCESS_CONTROL_ALLOW_HEADERS));
+
+        Map<String, String> r2 = cm.handle(new Request("GET", origin, "/api/users"));
+        assertEquals(origin, r2.get(CorsExecutor.ACCESS_CONTROL_ALLOW_ORIGIN));
+        assertTrue(r2.containsKey("Response"));
     }
 
 }
