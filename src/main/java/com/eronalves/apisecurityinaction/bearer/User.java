@@ -1,5 +1,7 @@
 package com.eronalves.apisecurityinaction.bearer;
 
-public record User(String id) {
+import java.time.Instant;
+
+public record User(String id, Instant expiredAt) {
 
 }

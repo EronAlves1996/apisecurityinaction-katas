@@ -1,5 +1,6 @@
 package com.eronalves.apisecurityinaction.bearer;
 
+import java.time.Instant;
 import java.util.Map;
 
 public class TokenValidator {
@@ -11,7 +12,18 @@ public class TokenValidator {
 		if (!BEARER.equals(splitted[0])) {
 			return null;
 		}
-		return store.get(splitted[1]);
+		
+		User user = store.get(splitted[1]);
+		if (user == null) {
+			return null;
+		}
+		
+		if (Instant.now().isAfter(user.expiredAt())) {
+			store.remove(splitted[1]);
+			return null;
+		}
+		
+		return user;
 	}
 
 }
