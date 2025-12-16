@@ -1,3 +1,5 @@
 .mvn
 .vscode/settings.json
 target
+/.classpath
+/.project
