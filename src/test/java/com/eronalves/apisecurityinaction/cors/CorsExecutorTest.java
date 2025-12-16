@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import org.junit.jupiter.api.Test;
 
+import com.eronalves.apisecurityinaction.http.Request;
+
 public class CorsExecutorTest {
     CorsExecutor ce = new CorsExecutor();
 
