@@ -34,8 +34,9 @@ public class CorsExecutorTest {
         response = ce.handleRequest(new Request("GET", origin), response, List.of("http://localhost:3000"));
 
         assertEquals(origin, response.get(CorsExecutor.ACCESS_CONTROL_ALLOW_ORIGIN));
-        assertTrue(response.size() == 1);
-    }
+        assertEquals(CorsExecutor.GET_POST_PUT_DELETE_OPTIONS,
+                response.get(CorsExecutor.ACCESS_CONTROL_ALLOW_METHODS));
+        }
 
     @Test
     void preflightRequestTest() {
