@@ -3,6 +3,7 @@ package com.eronalves.apisecurityinaction.cors;
 import java.util.List;
 import java.util.Map;
 
+import com.eronalves.apisecurityinaction.http.Method;
 import com.eronalves.apisecurityinaction.http.Request;
 
 public class CorsExecutor {
@@ -27,7 +28,7 @@ public class CorsExecutor {
 
         addCorsAllowedOrigin(response, origin);
 
-        if ("OPTIONS".equals(request.method())) {
+        if (request.method() == Method.OPTIONS) {
             response.put(ACCESS_CONTROL_ALLOW_HEADERS, "Content-Type, Authorization");
         }
 
