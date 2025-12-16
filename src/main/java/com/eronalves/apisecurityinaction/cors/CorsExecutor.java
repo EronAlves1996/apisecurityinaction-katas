@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.eronalves.apisecurityinaction.http.Method;
 import com.eronalves.apisecurityinaction.http.Request;
+import com.eronalves.apisecurityinaction.http.Response;
 
 public class CorsExecutor {
 
@@ -13,26 +14,27 @@ public class CorsExecutor {
     public static final String GET_POST_PUT_DELETE_OPTIONS = "GET, POST, PUT, DELETE, OPTIONS";
     public static final String ACCESS_CONTROL_ALLOW_HEADERS = "Access-Control-Allow-Headers";
 
-    public Map<String, String> addCorsAllowedOrigin(Map<String, String> response, String allowedOrigin) {
-        response.put(ACCESS_CONTROL_ALLOW_ORIGIN, allowedOrigin);
-        response.put(ACCESS_CONTROL_ALLOW_METHODS, GET_POST_PUT_DELETE_OPTIONS);
-        return response;
+    public void addCorsAllowedOrigin(Response response, String allowedOrigin) {
+    	Map<String,List<String>> headers = response.headers();
+    	headers.put(ACCESS_CONTROL_ALLOW_ORIGIN, List.of(allowedOrigin));
+    	headers.put(ACCESS_CONTROL_ALLOW_METHODS, List.of(GET_POST_PUT_DELETE_OPTIONS));
     }
 
-    public Map<String, String> handleRequest(Request request, Map<String, String> response,
+    public void handleRequest(Request request, Response response,
             List<String> allowedOrigins) {
         String origin = request.origin();
+        
         if (!allowedOrigins.contains(origin)) {
-            return response;
+            return;
         }
 
         addCorsAllowedOrigin(response, origin);
 
         if (request.method() == Method.OPTIONS) {
-            response.put(ACCESS_CONTROL_ALLOW_HEADERS, "Content-Type, Authorization");
+        	Map<String,List<String>> headers = response.headers();
+        	headers.put(ACCESS_CONTROL_ALLOW_HEADERS, List.of("Content-Type, Authorization"));
         }
 
-        return response;
     }
 
 }

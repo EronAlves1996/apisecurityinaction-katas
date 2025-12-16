@@ -53,5 +53,10 @@ public class BearerTokenTest {
 		assertNotNull(validate);
 		assertEquals("user456", validate.id());
 	}
+	
+	@Test
+	void realWorldScenarioTest() {
+		
+	}
 
 }
