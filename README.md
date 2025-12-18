@@ -17,46 +17,48 @@ src/main/java/com/eronalves/apisecurityinaction/
 ├── cors/                           # CORS Implementation Katas
 │   ├── CorsExecutor.java          # Kata 1 & 2: CORS header logic
 │   ├── CorsMiddleware.java        # Kata 3: Middleware pattern
-│   └── Request.java               # Simple HTTP request model
-└── [future katas will be added here]
+│   └── (http package shared)      # Common HTTP models
+├── bearer/                         # Bearer Token Katas
+│   ├── TokenValidator.java        # Kata 1 & 2: Token validation
+│   ├── BearerMiddleware.java      # Kata 3: Authentication middleware
+│   └── User.java                  # User model with expiration
+└── http/                          # Shared HTTP infrastructure
+    ├── Handler.java              # Middleware interface
+    ├── Request.java              # HTTP request model
+    ├── Response.java             # HTTP response model
+    └── Method.java               # HTTP method enum
 ```
 
-## 🎯 Current Kata: CORS Implementation
+## 🎯 Available Katas
 
-**Source**: API Security in Action, Section 5.1 - "Allowing cross-domain requests with CORS"
+### 1. CORS Implementation
 
-### Learning Objectives
+**Source**: Section 5.1 - "Allowing cross-domain requests with CORS"
+
+**Learning Objectives**:
 
 - Understand and implement CORS headers
 - Handle preflight (OPTIONS) requests
 - Create CORS middleware for API protection
 - Validate origins against allowed domains
 
-### The Three Katas
+### 2. Bearer Token Authentication
 
-#### Kata 1: Foundational - Basic CORS Headers
+**Source**: Section 5.2 - "Tokens without cookies"
 
-**Time**: 8 minutes  
-**Challenge**: Add essential CORS headers to HTTP responses  
-**Concepts**: `Access-Control-Allow-Origin`, `Access-Control-Allow-Methods`
+**Learning Objectives**:
 
-#### Kata 2: Variation - Origin Validation & Preflight
-
-**Time**: 9 minutes  
-**Challenge**: Validate origins and handle preflight requests  
-**Concepts**: Origin validation, OPTIONS method handling, conditional headers
-
-#### Kata 3: Application - CORS Middleware
-
-**Time**: 10 minutes  
-**Challenge**: Implement middleware for API route protection  
-**Concepts**: Middleware pattern, request/response interception, preflight short-circuiting
+- Implement Bearer token validation (RFC 6750)
+- Handle token expiration and cleanup
+- Create authentication middleware
+- Integrate authentication with CORS policies
+- Understand stateless vs. stateful token storage
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 
-- Java 25+ (or 17+ with adjustment)
+- Java 17+
 - Maven 3.6+
 - Basic understanding of HTTP and REST APIs
 
@@ -75,17 +77,11 @@ cd api-security-katas
 mvn test
 ```
 
-3. **Start with Kata 1**
+3. **Choose a kata set**
 
-- Navigate to `CorsExecutor.java`
-- Implement the `addCorsAllowedOrigin` method
-- Run the corresponding test in `CorsExecutorTest.java`
-
-4. **Progress through the katas**
-
-- Complete each kata within the 10-minute timebox
-- Check your implementation against the provided tests
-- Move to the next kata only after completing the current one
+- Start with either CORS or Bearer token katas
+- Complete all three katas in sequence (Foundational → Variation → Application)
+- Each kata should take 8-10 minutes
 
 ## 🧪 Testing Your Implementation
 
@@ -96,7 +92,7 @@ Each kata has corresponding test cases. Run tests with:
 mvn test
 
 # Run specific test class
-mvn test -Dtest=CorsExecutorTest
+mvn test -Dtest=BearerTokenTest
 
 # Run specific test method
 mvn test -Dtest=CorsExecutorTest#addCorsHeaderTest
@@ -106,41 +102,44 @@ mvn test -Dtest=CorsExecutorTest#addCorsHeaderTest
 
 ### For Each Kata:
 
-1. **Read the challenge** (10 seconds)
+1. **Read the challenge** (30 seconds)
 2. **Plan your approach** (1 minute)
 3. **Implement the solution** (8 minutes)
-4. **Test and verify** (1 minute)
+4. **Test and verify** (30 seconds)
 5. **Review and refactor** (if time permits)
 
 ### Success Criteria:
 
 - ✅ All tests pass
-- ✅ Implementation matches the kata requirements
+- ✅ Implementation matches kata requirements
 - ✅ Code is clean and readable
-- ✅ Completed within the timebox
+- ✅ Completed within 10-minute timebox
 
 ## 🔄 Workflow for Practice
 
 1. **Timebox strictly**: Use a timer for each 10-minute segment
 2. **No peeking ahead**: Complete each kata in sequence
-3. **Self-assessment**: Check if you can explain your implementation
+3. **Self-assessment**: Explain your implementation in simple terms
 4. **Reflection**: Note what you learned and what was challenging
-
-## 🧠 Learning Tips
-
-- **Focus on the concept**: Don't worry about production-readiness initially
-- **Embrace constraints**: The time limit forces focused learning
-- **Learn from tests**: Tests define the expected behavior
-- **Review the book section** if you get stuck on a concept
 
 ## 📈 Progression Path
 
-After completing the CORS katas, you'll be ready for:
+### Core Concepts (Current)
 
-1. Authentication & Authorization katas
-2. Rate Limiting katas
-3. Input Validation katas
-4. Encryption & Hashing katas
+1. ✅ CORS Implementation
+2. ✅ Bearer Token Authentication
+
+### Security Fundamentals (Next)
+
+3. **Rate Limiting**: Prevent API abuse and DoS attacks
+4. **Input Validation**: Protect against injection attacks
+5. **Encryption & Hashing**: Secure data at rest and in transit
+
+### Advanced Topics (Future)
+
+6. **JWT Validation**: Stateless token authentication
+7. **OAuth 2.0**: Authorization framework
+8. **API Gateway Patterns**: Centralized security controls
 
 ## 🤝 Contributing New Katas
 
@@ -148,15 +147,23 @@ Want to add more API security katas? Follow this pattern:
 
 1. Create a new package under `com.eronalves.apisecurityinaction`
 2. Implement three progressive katas (Foundational → Variation → Application)
-3. Include comprehensive tests
+3. Include comprehensive tests with edge cases
 4. Update this README with the new kata description
 5. Submit a pull request
+
+### Kata Implementation Guidelines:
+
+- Use the shared `http` package for Request/Response models
+- Follow middleware pattern for application-level katas
+- Include tests for security edge cases
+- Document learning objectives clearly
 
 ## 📚 Resources
 
 - **Primary Source**: [API Security in Action](https://www.manning.com/books/api-security-in-action) by Neil Madden
-- **CORS Specification**: [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS)
+- **RFC 6750**: [Bearer Token Usage](https://tools.ietf.org/html/rfc6750)
 - **OWASP API Security**: [Top 10 API Security Risks](https://owasp.org/www-project-api-security/)
+- **CORS**: [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS)
 
 ## 🪪 License
 
@@ -167,3 +174,7 @@ This project is for educational purposes. Code concepts based on "API Security i
 **Remember**: Security is a journey, not a destination. Regular practice with these katas will build muscle memory for secure API development.
 
 Happy coding! 🔒💻
+
+---
+
+_Pro tip: After completing each kata set, review the corresponding book section to deepen your understanding of the security concepts behind the implementation._
