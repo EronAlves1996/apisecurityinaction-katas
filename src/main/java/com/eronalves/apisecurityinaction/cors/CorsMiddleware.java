@@ -22,6 +22,7 @@ public class CorsMiddleware implements Handler {
 		ce.handleRequest(request, response, allowedOrigins);
 
 		if (request.method() == Method.OPTIONS) {
+			response.setCode(200);
 			return;
 		}
 

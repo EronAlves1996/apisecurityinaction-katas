@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BiConsumer;
 
 import org.junit.jupiter.api.Test;
 
@@ -25,7 +24,7 @@ public class CorsExecutorTest {
 		final var allowedOrigin = "http://banana.com";
 		ce.addCorsAllowedOrigin(response, allowedOrigin);
 
-		Map<String, List<String>> headers = response.headers();
+		Map<String, List<String>> headers = response.getHeaders();
 		assertTrue(headers.containsKey(CorsExecutor.ACCESS_CONTROL_ALLOW_ORIGIN));
 		assertTrue(headers.containsKey(CorsExecutor.ACCESS_CONTROL_ALLOW_METHODS));
 		assertEquals(allowedOrigin, headers.get(CorsExecutor.ACCESS_CONTROL_ALLOW_ORIGIN).get(0));
@@ -40,7 +39,7 @@ public class CorsExecutorTest {
 		String origin = "http://localhost:3000";
 		ce.handleRequest(new Request(Method.GET, origin), response, List.of("http://localhost:3000"));
 
-		Map<String, List<String>> headers = response.headers();
+		Map<String, List<String>> headers = response.getHeaders();
 
 		assertEquals(origin, headers.get(CorsExecutor.ACCESS_CONTROL_ALLOW_ORIGIN).get(0));
 		assertEquals(CorsExecutor.GET_POST_PUT_DELETE_OPTIONS,
@@ -53,7 +52,7 @@ public class CorsExecutorTest {
 		String origin = "https://app.com";
 		ce.handleRequest(new Request(Method.OPTIONS, origin), response, List.of("https://app.com"));
 
-		Map<String, List<String>> headers = response.headers();
+		Map<String, List<String>> headers = response.getHeaders();
 		assertEquals(origin, headers.get(CorsExecutor.ACCESS_CONTROL_ALLOW_ORIGIN).get(0));
 		assertEquals("Content-Type, Authorization", headers.get(CorsExecutor.ACCESS_CONTROL_ALLOW_HEADERS).get(0));
 	}
@@ -64,13 +63,13 @@ public class CorsExecutorTest {
 		String origin = "https://hacker.com";
 		ce.handleRequest(new Request(Method.GET, origin), response, List.of("https://app.com"));
 
-		assertEquals(0, response.headers().size());
+		assertEquals(0, response.getHeaders().size());
 	}
 
 	@Test
 	void middlewareTest() {
 		Handler dummyHandler = (r, b) -> {
-			b.data().add("data");
+			b.getData().add("data");
 		};
 
 		final var cm = new CorsMiddleware(dummyHandler, List.of("https://trusted.com"));
@@ -79,15 +78,15 @@ public class CorsExecutorTest {
 		Response r1 = new Response(new HashMap<>());
 		cm.handle(new Request(Method.OPTIONS, origin, "/api/users"), r1);
 
-		Map<String, List<String>> h1 = r1.headers();
+		Map<String, List<String>> h1 = r1.getHeaders();
 		assertEquals(origin, h1.get(CorsExecutor.ACCESS_CONTROL_ALLOW_ORIGIN).get(0));
 		assertEquals("Content-Type, Authorization", h1.get(CorsExecutor.ACCESS_CONTROL_ALLOW_HEADERS).get(0));
 
 		Response r2 = new Response(new HashMap<>());
 
 		cm.handle(new Request(Method.GET, origin, "/api/users"), r2);
-		assertEquals(origin, r2.headers().get(CorsExecutor.ACCESS_CONTROL_ALLOW_ORIGIN).get(0));
-		assertTrue(r2.data().size() == 1);
+		assertEquals(origin, r2.getHeaders().get(CorsExecutor.ACCESS_CONTROL_ALLOW_ORIGIN).get(0));
+		assertTrue(r2.getData().size() == 1);
 	}
 
 }

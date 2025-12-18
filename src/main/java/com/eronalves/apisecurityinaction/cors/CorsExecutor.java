@@ -15,15 +15,15 @@ public class CorsExecutor {
     public static final String ACCESS_CONTROL_ALLOW_HEADERS = "Access-Control-Allow-Headers";
 
     public void addCorsAllowedOrigin(Response response, String allowedOrigin) {
-    	Map<String,List<String>> headers = response.headers();
-    	headers.put(ACCESS_CONTROL_ALLOW_ORIGIN, List.of(allowedOrigin));
-    	headers.put(ACCESS_CONTROL_ALLOW_METHODS, List.of(GET_POST_PUT_DELETE_OPTIONS));
+        Map<String, List<String>> headers = response.getHeaders();
+        headers.put(ACCESS_CONTROL_ALLOW_ORIGIN, List.of(allowedOrigin));
+        headers.put(ACCESS_CONTROL_ALLOW_METHODS, List.of(GET_POST_PUT_DELETE_OPTIONS));
     }
 
     public void handleRequest(Request request, Response response,
             List<String> allowedOrigins) {
         String origin = request.origin();
-        
+
         if (!allowedOrigins.contains(origin)) {
             return;
         }
@@ -31,8 +31,8 @@ public class CorsExecutor {
         addCorsAllowedOrigin(response, origin);
 
         if (request.method() == Method.OPTIONS) {
-        	Map<String,List<String>> headers = response.headers();
-        	headers.put(ACCESS_CONTROL_ALLOW_HEADERS, List.of("Content-Type, Authorization"));
+            Map<String, List<String>> headers = response.getHeaders();
+            headers.put(ACCESS_CONTROL_ALLOW_HEADERS, List.of("Content-Type, Authorization"));
         }
 
     }
