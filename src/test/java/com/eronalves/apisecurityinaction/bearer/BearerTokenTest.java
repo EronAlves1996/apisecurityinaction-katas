@@ -42,6 +42,15 @@ public class BearerTokenTest {
 		assertNull(validated3);
 	}
 
+	@Test
+	void invalidBearerTokenTest() {
+		var inMemoryTokenStore = Map.of("abc123", new User("user123", Instant.MAX), "credentials",
+				new User("credentials", Instant.MAX));
+
+		User validated = validator.validate("", inMemoryTokenStore);
+		assertNull(validated);
+	}
+
 	Instant toInstant(LocalDateTime ldt) {
 		return ldt.atZone(ZoneOffset.systemDefault()).toInstant();
 	}
